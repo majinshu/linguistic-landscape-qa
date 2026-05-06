@@ -1,0 +1,16 @@
+﻿========== API Test Report ==========
+Time: 2026-03-01 22:19:18
+
+[1] GET /api/debug/count
+  Error: 远程服务器返回错误: (404) 未找到。
+
+[2] POST /api/qa question=''
+  Count: 0
+
+[3] POST /api/qa question=keyword
+  Count: 0
+
+[4] GET /api/list
+  Count: 0
+
+========== End ==========

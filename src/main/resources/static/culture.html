@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武当山文化展示 · 碑铭 · 道教 · 红色</title>
+    <style>
+        :root {
+            --bg-base: #f5f6f8;
+            --bg-card: #ffffff;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-base);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse 80% 50% at 95% 95%, rgba(167, 243, 208, 0.35), transparent 40%),
+                radial-gradient(ellipse 60% 40% at 0% 100%, rgba(196, 181, 253, 0.12), transparent 35%),
+                var(--bg-base);
+        }
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.5;
+            background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 40px 24px; }
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        .nav-bar a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .nav-bar a:hover { color: var(--accent-hover); text-decoration: underline; }
+        .page-title {
+            text-align: center;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-bottom: 40px;
+        }
+        .section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .section h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin: 0 0 16px 0;
+            letter-spacing: 0.05em;
+        }
+        .section .intro {
+            font-size: 15px;
+            line-height: 1.85;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+        .section .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .culture-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .culture-card .img-wrap {
+            height: 200px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .culture-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .culture-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0,0,0,0.88);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+        .culture-lightbox.show { display: flex; }
+        .culture-lightbox img {
+            max-width: min(96vw, 1400px);
+            max-height: 92vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        .culture-lightbox .lb-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 28px;
+            line-height: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .culture-lightbox .lb-close:hover { background: rgba(255,255,255,0.25); }
+        .culture-card .img-wrap .no-img {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .culture-card .caption {
+            padding: 14px 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        .loading, .error {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .error { color: #dc2626; }
+        .lang-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 99;
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+        .lang-toggle button {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .lang-toggle button:hover { color: var(--text); }
+        .lang-toggle button.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .notranslate { font-style: inherit; }
+    </style>
+</head>
+<body>
+    <div class="lang-toggle notranslate">
+        <button type="button" id="langZh" data-lang="zh">中文</button>
+        <button type="button" id="langEn" data-lang="en">English</button>
+    </div>
+    <div class="bg-layer"></div>
+    <div class="bg-mesh"></div>
+    <div class="container">
+        <nav class="nav-bar">
+            <a href="index.html">← 返回检索首页</a>
+        </nav>
+        <h1 class="page-title">武当山文化展示</h1>
+        <div id="content"></div>
+    </div>
+    <div id="cultureLightbox" class="culture-lightbox" aria-hidden="true">
+        <button type="button" class="lb-close" id="cultureLightboxClose" aria-label="关闭">&times;</button>
+        <img src="" alt="">
+    </div>
+    <script>
+        // 语言脚本先执行，确保 _sectionEn 等在 fetch 完成前已设置
+        (function () {
+            var lang = localStorage.getItem('wds-lang') || 'zh';
+            if (lang === 'en') {
+                window._sectionEn = { '道教文化': 'Taoist Culture', '书法艺术': 'Calligraphy Art', '书镌文化': 'Calligraphy Art', '红色文化': 'Red Culture', '武当山，以仙山为境、道脉为根。秉承道法自然、天人合一的思想，是中华道教圣地，尽显道家玄韵与东方智慧。': 'Wudang Mountain embodies the Daoist spirit with nature and harmony. As a sacred Daoist site, it showcases profound wisdom and traditional culture.', '武当山众多古碑、匾额，皆以笔墨为魂、刀凿为工，既存历代名家书法之神韵，又显传统雕刻技艺之精湛，是武当山历史文脉与艺术价值的重要载体。': 'The steles and plaques of Wudang feature exquisite calligraphy and carving, preserving the artistic heritage and historical culture of the mountain.', '武当山，以革命旧址为基、红色故事为脉，存有鄂西北根据地的斗争史迹，传承红军军民同心的奋斗精神，是红色基因与山水胜景相融的红色教育重要阵地。': 'Wudang Mountain preserves revolutionary history and red culture, with sites from the Northwestern Hubei Base Area, blending patriotism with natural beauty.' };
+                window._msgEn = { noData: 'No section data', noImg: 'No image', noContent: 'No images or text in this section', loadFail: 'Load failed: ' };
+            }
+        })();
+        (function () {
+            const contentEl = document.getElementById('content');
+            function trTitle(t) { return (window._sectionEn && window._sectionEn[t]) ? window._sectionEn[t] : t; }
+            function trIntro(t) { return (window._sectionEn && window._sectionEn[t]) ? window._sectionEn[t] : t; }
+            function trMsg(key) { return (window._msgEn && window._msgEn[key]) ? window._msgEn[key] : ({ noData: '暂无板块数据', noImg: '暂无图片', noContent: '该板块暂无图片与文字', loadFail: '加载失败: ' }[key] || key); }
+
+            fetch('/api/culture/data?lang=' + (localStorage.getItem('wds-lang') || 'zh'))
+                .then(function (res) {
+                    if (!res.ok) throw new Error((window._msgEn ? window._msgEn.loadFail : '加载失败: ') + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    const sections = data.sections || [];
+                    if (sections.length === 0) {
+                        contentEl.innerHTML = '<p class="loading">' + trMsg('noData') + '</p>';
+                        return;
+                    }
+                    contentEl.innerHTML = sections.map(function (sec) {
+                        const items = (sec.items || []).filter(function (it) {
+                            var hasImg = it.image && (it.image + '').trim().length > 0;
+                            var hasText = it.text && (it.text + '').trim().length > 0;
+                            return hasImg || hasText;
+                        });
+                        var noImg = trMsg('noImg');
+                        const cards = items.map(function (it) {
+                            const placeholder = '<span class="no-img">' + noImg + '</span>';
+                            const imgHtml = it.image
+                                ? '<img src="/' + it.image + '" alt="" loading="lazy" role="button" class="culture-zoom-img" onerror="this.style.display=\'none\';this.nextElementSibling&&(this.nextElementSibling.style.display=\'inline\')"><span class="no-img" style="display:none">' + noImg + '</span>'
+                                : placeholder;
+                            const text = (it.text || '').trim() || '—';
+                            return (
+                                '<div class="culture-card">' +
+                                '  <div class="img-wrap">' + imgHtml + '</div>' +
+                                '  <div class="caption">' + escapeHtml(text) + '</div>' +
+                                '</div>'
+                            );
+                        }).join('');
+                        return (
+                            '<section class="section" id="' + escapeHtml(sec.id) + '">' +
+                            '  <h2>' + escapeHtml(trTitle(sec.title)) + '</h2>' +
+                            '  <p class="intro">' + escapeHtml(trIntro(sec.intro || '')) + '</p>' +
+                            '  <div class="grid">' + (cards || '<p class="loading">' + trMsg('noContent') + '</p>') + '</div>' +
+                            '</section>'
+                        );
+                    }).join('');
+
+                    bindCultureLightbox();
+                })
+                .catch(function (err) {
+                    contentEl.innerHTML = '<p class="error">' + escapeHtml(err.message) + '</p>';
+                });
+
+            var lb = document.getElementById('cultureLightbox');
+            var lbImg = lb.querySelector('img');
+
+            function openCultureLightbox(src) {
+                if (!src) return;
+                lbImg.src = src;
+                lb.classList.add('show');
+                lb.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeCultureLightbox() {
+                lb.classList.remove('show');
+                lb.setAttribute('aria-hidden', 'true');
+                lbImg.src = '';
+                document.body.style.overflow = '';
+            }
+            function bindCultureLightbox() {
+                contentEl.addEventListener('click', function (e) {
+                    var el = e.target;
+                    if (!el.classList || !el.classList.contains('culture-zoom-img')) return;
+                    if (el.style.display === 'none' || !el.getAttribute('src')) return;
+                    openCultureLightbox(el.src);
+                });
+            }
+            document.getElementById('cultureLightboxClose').addEventListener('click', closeCultureLightbox);
+            lb.addEventListener('click', function (e) {
+                if (e.target === lb) closeCultureLightbox();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && lb.classList.contains('show')) closeCultureLightbox();
+            });
+
+            function escapeHtml(s) {
+                if (!s) return '';
+                var div = document.createElement('div');
+                div.textContent = s;
+                return div.innerHTML;
+            }
+        })();
+
+        // 语言切换按钮与静态文案
+        (function () {
+            const LANG_KEY = 'wds-lang';
+            document.getElementById('langZh').addEventListener('click', function () { localStorage.setItem(LANG_KEY, 'zh'); location.reload(); });
+            document.getElementById('langEn').addEventListener('click', function () { localStorage.setItem(LANG_KEY, 'en'); location.reload(); });
+
+            var lang = localStorage.getItem(LANG_KEY) || 'zh';
+            document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+
+            if (lang === 'en') {
+                document.querySelector('.nav-bar a').textContent = '← Back to Search';
+                document.querySelector('.page-title').textContent = 'Wudang Mountain Culture';
+                document.title = 'Wudang Mountain Culture - Wudang Mountain';
+            }
+        })();
+    </script>
+</body>
+</html>

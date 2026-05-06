@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.llqa.mapper.excel.ExcelImportDataMapper">
+
+    <resultMap id="BaseResultMap" type="com.llqa.model.ExcelImportData">
+        <id column="id" property="id"/>
+        <result column="image_name" property="imageName"/>
+        <result column="content" property="content"/>
+        <result column="placement" property="placement"/>
+        <result column="symbol_combination_function" property="symbolCombinationFunction"/>
+        <result column="engraving_detail" property="engravingDetail"/>
+        <result column="has_font" property="hasFont"/>
+        <result column="contains_taoist_culture" property="containsTaoistCulture"/>
+        <result column="contains_red_culture" property="containsRedCulture"/>
+        <result column="image_path" property="imagePath"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO excel_import_data (image_name, content, placement, symbol_combination_function,
+            engraving_detail, has_font, contains_taoist_culture, contains_red_culture, image_path)
+        VALUES (#{imageName}, #{content}, #{placement}, #{symbolCombinationFunction},
+            #{engravingDetail}, #{hasFont}, #{containsTaoistCulture}, #{containsRedCulture}, #{imagePath})
+    </insert>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT id, image_name, content, placement, symbol_combination_function,
+               engraving_detail, has_font, contains_taoist_culture, contains_red_culture, image_path
+        FROM excel_import_data
+    </select>
+
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        SELECT id, image_name, content, placement, symbol_combination_function,
+               engraving_detail, has_font, contains_taoist_culture, contains_red_culture, image_path
+        FROM excel_import_data
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (content LIKE CONCAT('%', #{keyword}, '%')
+                     OR placement LIKE CONCAT('%', #{keyword}, '%')
+                     OR symbol_combination_function LIKE CONCAT('%', #{keyword}, '%')
+                     OR engraving_detail LIKE CONCAT('%', #{keyword}, '%')
+                     OR image_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+</mapper>

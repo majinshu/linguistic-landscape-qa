@@ -1,0 +1,51 @@
+# 建议启动时加 JVM 参数 -Dfile.encoding=UTF-8 避免控制台中文乱码（日志文件已 UTF-8）
+server:
+  port: 8082
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+spring:
+  sql:
+    init:
+      mode: never
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+  application:
+    name: 检索工具
+  datasource:
+    url: jdbc:mysql://localhost:3306/linguistic_landscape?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123
+  servlet:
+    multipart:
+      max-file-size: 2GB
+      max-request-size: 2GB
+
+# Excel 导入专用数据库
+excel:
+  datasource:
+    jdbc-url: jdbc:mysql://localhost:3306/linguistic_landscape?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123
+
+# 静态资源与上传图片目录、LLM
+lingvis:
+  upload-dir: ./uploads
+  static-prefix: /uploads/**
+  llm:
+    api-url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+    api-key: sk-c6114691fc5c478c8f3815f2808c1dbf
+    model: qwen-plus
+    connect-timeout-ms: 20000
+    read-timeout-ms: 60000
+
+

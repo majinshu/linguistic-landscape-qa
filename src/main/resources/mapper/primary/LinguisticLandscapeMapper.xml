@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.llqa.mapper.primary.LinguisticLandscapeMapper">
+
+    <resultMap id="BaseResultMap" type="com.llqa.model.LinguisticLandscape">
+        <id column="id" property="id"/>
+        <result column="image_path" property="imagePath"/>
+        <result column="language_landscape" property="languageLandscape"/>
+        <result column="content" property="content"/>
+        <result column="placement_location" property="placementLocation"/>
+        <result column="language_symbol_type" property="languageSymbolType"/>
+        <result column="language_symbol_combination" property="languageSymbolCombination"/>
+        <result column="function_desc" property="functionDesc"/>
+        <result column="carving" property="carving"/>
+        <result column="traditional_chinese" property="traditionalChinese"/>
+        <result column="font" property="font"/>
+        <result column="reading_order" property="readingOrder"/>
+        <result column="culture_type" property="cultureType"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, image_path, language_landscape, content, placement_location,
+        language_symbol_type, language_symbol_combination, function_desc,
+        carving, traditional_chinese, font, reading_order, culture_type
+    </sql>
+
+    <select id="selectByConditions" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM linguistic_landscape
+        <where>
+            <if test="contentLike != null and contentLike != ''">
+                content LIKE CONCAT('%', #{contentLike}, '%')
+            </if>
+            <if test="placementLocation != null and placementLocation != ''">
+                AND (placement_location = #{placementLocation} OR placement_location LIKE CONCAT('%', #{placementLocation}, '%'))
+            </if>
+            <if test="languageSymbolType != null and languageSymbolType != ''">
+                AND (language_symbol_type = #{languageSymbolType} OR language_symbol_type LIKE CONCAT('%', #{languageSymbolType}, '%'))
+            </if>
+            <if test="languageSymbolCombination != null and languageSymbolCombination != ''">
+                AND (language_symbol_combination = #{languageSymbolCombination} OR language_symbol_combination LIKE CONCAT('%', #{languageSymbolCombination}, '%'))
+            </if>
+            <if test="functionLike != null and functionLike != ''">
+                AND function_desc LIKE CONCAT('%', #{functionLike}, '%')
+            </if>
+            <if test="carving != null and carving != ''">
+                AND (carving = #{carving} OR carving LIKE CONCAT('%', #{carving}, '%'))
+            </if>
+            <if test="traditionalChinese != null and traditionalChinese != ''">
+                AND (traditional_chinese = #{traditionalChinese} OR traditional_chinese LIKE CONCAT('%', #{traditionalChinese}, '%'))
+            </if>
+            <if test="font != null and font != ''">
+                AND (font = #{font} OR font LIKE CONCAT('%', #{font}, '%'))
+            </if>
+            <if test="readingOrderLike != null and readingOrderLike != ''">
+                AND reading_order LIKE CONCAT('%', #{readingOrderLike}, '%')
+            </if>
+            <if test="cultureType != null and cultureType != ''">
+                AND (culture_type = #{cultureType} OR culture_type LIKE CONCAT('%', #{cultureType}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <!-- 按关键词在多字段中模糊匹配（OR），任意字段包含即返回，保证有关键词时能出结果 -->
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM linguistic_landscape
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (content LIKE CONCAT('%', #{keyword}, '%')
+                OR language_landscape LIKE CONCAT('%', #{keyword}, '%')
+                OR placement_location LIKE CONCAT('%', #{keyword}, '%')
+                OR language_symbol_type LIKE CONCAT('%', #{keyword}, '%')
+                OR language_symbol_combination LIKE CONCAT('%', #{keyword}, '%')
+                OR function_desc LIKE CONCAT('%', #{keyword}, '%')
+                OR carving LIKE CONCAT('%', #{keyword}, '%')
+                OR traditional_chinese LIKE CONCAT('%', #{keyword}, '%')
+                OR font LIKE CONCAT('%', #{keyword}, '%')
+                OR reading_order LIKE CONCAT('%', #{keyword}, '%')
+                OR culture_type LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM linguistic_landscape
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM linguistic_landscape
+    </select>
+
+    <select id="selectIdsByConditions" resultType="java.lang.Long">
+        SELECT id FROM linguistic_landscape
+        <where>
+            <if test="contentLike != null and contentLike != ''">
+                content LIKE CONCAT('%', #{contentLike}, '%')
+            </if>
+            <if test="placementLocation != null and placementLocation != ''">
+                AND (placement_location = #{placementLocation} OR placement_location LIKE CONCAT('%', #{placementLocation}, '%'))
+            </if>
+            <if test="languageSymbolType != null and languageSymbolType != ''">
+                AND (language_symbol_type = #{languageSymbolType} OR language_symbol_type LIKE CONCAT('%', #{languageSymbolType}, '%'))
+            </if>
+            <if test="languageSymbolCombination != null and languageSymbolCombination != ''">
+                AND (language_symbol_combination = #{languageSymbolCombination} OR language_symbol_combination LIKE CONCAT('%', #{languageSymbolCombination}, '%'))
+            </if>
+            <if test="functionLike != null and functionLike != ''">
+                AND function_desc LIKE CONCAT('%', #{functionLike}, '%')
+            </if>
+            <if test="carving != null and carving != ''">
+                AND (carving = #{carving} OR carving LIKE CONCAT('%', #{carving}, '%'))
+            </if>
+            <if test="traditionalChinese != null and traditionalChinese != ''">
+                AND (traditional_chinese = #{traditionalChinese} OR traditional_chinese LIKE CONCAT('%', #{traditionalChinese}, '%'))
+            </if>
+            <if test="font != null and font != ''">
+                AND (font = #{font} OR font LIKE CONCAT('%', #{font}, '%'))
+            </if>
+            <if test="readingOrderLike != null and readingOrderLike != ''">
+                AND reading_order LIKE CONCAT('%', #{readingOrderLike}, '%')
+            </if>
+            <if test="cultureType != null and cultureType != ''">
+                AND (culture_type = #{cultureType} OR culture_type LIKE CONCAT('%', #{cultureType}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="selectAllIds" resultType="java.lang.Long">
+        SELECT id FROM linguistic_landscape
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO linguistic_landscape (image_path, language_landscape, content, placement_location,
+            language_symbol_type, language_symbol_combination, function_desc, carving,
+            traditional_chinese, font, reading_order, culture_type)
+        VALUES (#{imagePath}, #{languageLandscape}, #{content}, #{placementLocation},
+            #{languageSymbolType}, #{languageSymbolCombination}, #{functionDesc}, #{carving},
+            #{traditionalChinese}, #{font}, #{readingOrder}, #{cultureType})
+    </insert>
+</mapper>

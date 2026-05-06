@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>检索接口模拟测试</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; padding: 20px; max-width: 900px; margin: 0 auto; }
+        h1 { font-size: 18px; }
+        .keywords { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .keywords button { padding: 8px 14px; cursor: pointer; background: #10b981; color: #fff; border: none; border-radius: 6px; }
+        .keywords button:hover { background: #059669; }
+        .result { margin-top: 16px; padding: 12px; background: #f1f5f9; border-radius: 8px; white-space: pre-wrap; font-size: 13px; max-height: 400px; overflow: auto; }
+        .ok { color: #059669; font-weight: bold; }
+        .err { color: #dc2626; font-weight: bold; }
+        input[type="text"] { padding: 8px 12px; width: 260px; margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <h1>根据数据库内容模拟前端检索请求（与 index 页相同接口）</h1>
+    <p>请先启动应用（端口 8082），再点击下方关键词或输入自定义关键词测试。</p>
+    <div>
+        <input type="text" id="custom" placeholder="输入任意关键词，如：方位指示、书法体" />
+        <button type="button" id="btnCustom">发送检索</button>
+    </div>
+    <p>
+        <button type="button" id="btnDebug" style="padding:6px 12px;background:#64748b;color:#fff;border:none;border-radius:6px;cursor:pointer;">检查数据库连接（主表条数）</button>
+        <span id="debugResult" style="margin-left:8px;"></span>
+    </p>
+    <div class="keywords">
+        <span>示例关键词（来自库内数据）：</span>
+        <button data-q="方位指示">方位指示</button>
+        <button data-q="书法体">书法体</button>
+        <button data-q="印刷体">印刷体</button>
+        <button data-q="独立性标牌">独立性标牌</button>
+        <button data-q="从左到右">从左到右</button>
+        <button data-q="从右到左">从右到左</button>
+        <button data-q="文化展示">文化展示</button>
+        <button data-q="名称地标">名称地标</button>
+        <button data-q="单语">单语</button>
+        <button data-q="">（空=全部）</button>
+    </div>
+    <div class="result" id="result">点击上方按钮或输入关键词后点击「发送检索」，查看返回结果。</div>
+
+    <script>
+        var base = window.location.origin || 'http://localhost:8082';
+        function run(question) {
+            var resultEl = document.getElementById('result');
+            resultEl.textContent = '请求中: POST /api/qa  body={ question: "' + (question || '') + '" }';
+            fetch(base + '/api/qa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: question || '' })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(list) {
+                var n = list && list.length;
+                var preview = n ? JSON.stringify(list.slice(0, 2), null, 2) : '[]';
+                resultEl.innerHTML = '<span class="' + (n ? 'ok' : 'err') + '">返回条数: ' + (n || 0) + '</span>\n\n前 2 条预览:\n' + preview;
+            })
+            .catch(function(e) {
+                resultEl.innerHTML = '<span class="err">请求失败: ' + e.message + '</span>\n请确认服务已启动（端口 8082）且无跨域问题。';
+            });
+        }
+        document.querySelectorAll('.keywords button[data-q]').forEach(function(btn) {
+            btn.onclick = function() { run(btn.getAttribute('data-q')); };
+        });
+        document.getElementById('btnCustom').onclick = function() {
+            run(document.getElementById('custom').value.trim());
+        };
+        document.getElementById('btnDebug').onclick = function() {
+            var el = document.getElementById('debugResult');
+            el.textContent = '请求中...';
+            fetch(base + '/api/debug/count')
+                .then(function(res) { return res.json(); })
+                .then(function(o) {
+                    var msg = o.message || ('主表条数: ' + o.mainTableCount);
+                    el.innerHTML = '<strong>' + msg + '</strong>';
+                    if (o.mainTableCount === 0) el.innerHTML += ' &nbsp;<span style="color:#dc2626;">若库里有数据却为 0，请检查 application.yml 中数据库地址、库名、用户名密码是否与当前库一致，并重启应用。</span>';
+                })
+                .catch(function(e) {
+                    el.innerHTML = '<span style="color:#dc2626;">请求失败: ' + e.message + '（请先启动应用并重新编译以包含 /api/debug/count）</span>';
+                });
+        };
+    </script>
+</body>
+</html>

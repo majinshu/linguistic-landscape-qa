@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: linguistic-landscape-qa
+    env: java
+    plan: starter
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/retrieval-tool-1.0.0.jar
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: linguistic-landscape-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: linguistic-landscape-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: linguistic-landscape-db
+          property: password
+      - key: LINGVIS_LLM_API_KEY
+        sync: false
+
+databases:
+  - name: linguistic-landscape-db
+    databaseName: linguistic_landscape
+    user: ll_user
+    plan: starter

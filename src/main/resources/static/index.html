@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武当山语言景观知识检索平台</title>
+    <style>
+        :root {
+            --bg-base: #f5f6f8;
+            --bg-card: #ffffff;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-soft: rgba(5, 150, 105, 0.15);
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-base);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: 
+                radial-gradient(ellipse 80% 50% at 95% 95%, rgba(167, 243, 208, 0.35), transparent 40%),
+                radial-gradient(ellipse 60% 40% at 0% 100%, rgba(196, 181, 253, 0.12), transparent 35%),
+                var(--bg-base);
+        }
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.5;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 40px 24px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 {
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #1e3a5f;
+        }
+        .header .sub {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            letter-spacing: 0.2em;
+        }
+        .search-wrapper {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .search-box {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .search-box input {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 20px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box input::placeholder { color: #94a3b8; }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .search-box button {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .search-box button:hover {
+            background: linear-gradient(135deg, var(--accent-hover) 0%, #065f46 100%);
+            transform: translateY(-1px);
+        }
+        .toolbar { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .culture-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .culture-btn:hover { transform: translateY(-1px); color: #fff; opacity: 0.95; }
+        .import-section { display: none; }
+        .import-section input[type="file"] { display: none; }
+        .import-section label {
+            padding: 10px 20px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .import-section label:hover {
+            background: #f8fafc;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .results-title { font-size: 15px; color: var(--text-muted); margin-bottom: 16px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(5,150,105,0.12);
+        }
+        .card .img-wrap {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+        .card:hover img { transform: scale(1.03); }
+        .card { cursor: pointer; }
+        .card .info { padding: 16px; font-size: 14px; }
+        .card .title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .card .meta { color: var(--text-muted); font-size: 12px; }
+        .empty, .loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px 20px;
+            font-size: 1rem;
+        }
+        .loading { animation: pulse 1.2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+        .detail-modal { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+        .detail-modal.show { display: flex; }
+        .detail-modal .modal-box { background: var(--bg-card); border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
+        .detail-modal .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .detail-modal .modal-title { font-weight: 600; font-size: 16px; color: var(--text); }
+        .detail-modal .modal-close { background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; line-height: 1; padding: 4px; }
+        .detail-modal .modal-close:hover { color: var(--text); }
+        .detail-modal .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .detail-modal .modal-img { width: 100%; max-height: 220px; object-fit: contain; background: #f1f5f9; border-radius: 10px; margin-bottom: 16px; }
+        .detail-modal .modal-detail { font-size: 15px; line-height: 1.75; color: var(--text); white-space: pre-wrap; }
+        .lang-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 99;
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+        .lang-toggle button {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .lang-toggle button:hover { color: var(--text); }
+        .lang-toggle button.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .notranslate { font-style: inherit; }
+    </style>
+</head>
+<body>
+    <div class="lang-toggle notranslate">
+        <button type="button" id="langZh" data-lang="zh">中文</button>
+        <button type="button" id="langEn" data-lang="en">English</button>
+    </div>
+    <div class="bg-layer"></div>
+    <div class="bg-mesh"></div>
+    <div class="container">
+        <header class="header">
+            <h1>武当山语言景观知识检索平台</h1>
+            <p class="sub">自然语言 · 智能检索 · 文化传承</p>
+        </header>
+        <div class="search-wrapper">
+            <div class="search-box">
+                <input type="text" id="question" placeholder="输入问题，如：道教文化匾额、书法体繁体字、紫霄殿...">
+                <button type="button" id="submit">检索</button>
+            </div>
+        </div>
+        <div class="toolbar">
+            <a href="culture.html" class="culture-btn">文化展示</a>
+            <div class="import-section">
+                <input type="file" id="csvFile" accept=".csv,.xlsx,.xls">
+                <label for="csvFile">导入 CSV/Excel</label>
+            </div>
+        </div>
+        <div class="results-title" id="resultsTitle"></div>
+        <div id="results" class="grid"></div>
+    </div>
+    <div id="detailModal" class="detail-modal" aria-hidden="true">
+        <div class="modal-box">
+            <div class="modal-head">
+                <span class="modal-title" id="detailModalTitle">武当山语言景观</span>
+                <button type="button" class="modal-close" id="detailModalClose" aria-label="关闭">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="detailModalImg" class="modal-img" src="" alt="">
+                <div id="detailModalText" class="modal-detail">正在生成详细介绍…</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const questionEl = document.getElementById('question');
+        const submitBtn = document.getElementById('submit');
+        const resultsEl = document.getElementById('results');
+        const resultsTitle = document.getElementById('resultsTitle');
+        const csvFileEl = document.getElementById('csvFile');
+        const detailModal = document.getElementById('detailModal');
+        const detailModalTitle = document.getElementById('detailModalTitle');
+        const detailModalImg = document.getElementById('detailModalImg');
+        const detailModalText = document.getElementById('detailModalText');
+        const detailModalClose = document.getElementById('detailModalClose');
+
+        let currentList = [];
+
+        function getLang() { return localStorage.getItem('wds-lang') || 'zh'; }
+        function t(key) {
+            var T = { zh: { loading: '检索中...', noResult: '暂无匹配结果', searchFail: '检索失败：', allResources: '全部资源', searchResult: 'searchResult', generating: '正在生成详细介绍…', noDetail: '暂无详细介绍。', loadFail: '加载失败：' }, en: { loading: 'Searching...', noResult: 'No results found', searchFail: 'Search failed: ', allResources: 'All Resources', searchResult: 'searchResult', generating: 'Generating introduction...', noDetail: 'No introduction available.', loadFail: 'Load failed: ' } };
+            var L = T[getLang()];
+            if (key === 'searchResult') return function(q,n){ return getLang()==='en' ? 'Results for "'+q+'": '+n+' items' : '检索「'+q+'」结果：'+n+' 条'; };
+            return L[key] || T.zh[key];
+        }
+
+        async function search() {
+            const q = questionEl.value.trim();
+            resultsEl.innerHTML = '<div class="loading">' + t('loading') + '</div>';
+            resultsTitle.textContent = '';
+            try {
+                console.log('发送搜索请求，问题：', q);
+                const res = await fetch('/api/qa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: q || '', lang: getLang() })
+                });
+                console.log('响应状态：', res.status);
+                const list = await res.json();
+                console.log('返回结果：', list);
+                render(list, q ? (getLang()==='en' ? `Results for "${q}": ${list.length} items` : `检索「${q}」结果：${list.length} 条`) : (getLang()==='en' ? 'All Resources' : '全部资源'));
+            } catch (e) {
+                console.error('搜索失败：', e);
+                resultsEl.innerHTML = '<div class="empty">' + t('searchFail') + e.message + '</div>';
+            }
+        }
+
+        function render(list, title) {
+            currentList = list || [];
+            resultsTitle.textContent = title || '';
+            if (!list || list.length === 0) {
+                resultsEl.innerHTML = '<div class="empty">' + t('noResult') + '</div>';
+                return;
+            }
+            resultsEl.innerHTML = list.map((item, i) => {
+                const imgSrc = item.imagePath ? (item.imagePath.startsWith('/') ? item.imagePath : '/' + item.imagePath) : '';
+                const cardTitle = item.content ? (item.content.length > 30 ? item.content.substring(0, 30) + '...' : item.content) : (item.languageLandscape || '未命名');
+                const meta = [item.id ? `ID: ${item.id}` : '', item.cultureType, item.font].filter(Boolean).join(' · ');
+                return `
+                    <div class="card" data-index="${i}">
+                        <div class="img-wrap">
+                            <img src="${imgSrc}" alt="${escapeHtml(cardTitle)}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e2e8f0%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22 font-size=%2214%22 font-family=%22sans-serif%22>无图</text></svg>'">
+                        </div>
+                        <div class="info">
+                            <div class="title">${escapeHtml(cardTitle)}</div>
+                            <div class="meta">${escapeHtml(meta)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDetailModal(item) {
+            const title = item.content || item.languageLandscape || (getLang()==='en' ? 'Wudang Mountain Linguistic Landscape' : '武当山语言景观');
+            detailModalTitle.textContent = title.length > 40 ? title.substring(0, 40) + '…' : title;
+            const imgSrc = item.imagePath ? (item.imagePath.startsWith('/') ? item.imagePath : '/' + item.imagePath) : '';
+            detailModalImg.src = imgSrc || '';
+            detailModalImg.style.display = imgSrc ? '' : 'none';
+            detailModalText.textContent = t('generating');
+            detailModal.classList.add('show');
+            detailModal.setAttribute('aria-hidden', 'false');
+            fetch('/api/card/detail', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ item: item, lang: getLang() })
+            }).then(r => r.json()).then(j => {
+                detailModalText.textContent = (j && j.detail) ? j.detail : t('noDetail');
+            }).catch(e => {
+                detailModalText.textContent = t('loadFail') + (e.message || (getLang()==='en' ? 'Please try again' : '请稍后重试'));
+            });
+        }
+
+        function closeDetailModal() {
+            detailModal.classList.remove('show');
+            detailModal.setAttribute('aria-hidden', 'true');
+        }
+
+        resultsEl.addEventListener('click', e => {
+            const card = e.target.closest('.card');
+            if (!card || !card.dataset.index) return;
+            const idx = parseInt(card.dataset.index, 10);
+            if (isNaN(idx) || idx < 0 || idx >= currentList.length) return;
+            openDetailModal(currentList[idx]);
+        });
+        detailModalClose.addEventListener('click', closeDetailModal);
+        detailModal.addEventListener('click', e => { if (e.target === detailModal) closeDetailModal(); });
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        submitBtn.addEventListener('click', search);
+        questionEl.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+
+        csvFileEl.addEventListener('change', async () => {
+            const f = csvFileEl.files[0];
+            if (!f) return;
+            const fd = new FormData();
+            fd.append('file', f);
+            try {
+                const res = await fetch('/api/import', { method: 'POST', body: fd });
+                const j = await res.json();
+                alert(j.success ? (getLang()==='en' ? 'Import successful' + (j.imported > 0 ? ', ' + j.imported + ' items' : '') : '导入成功' + (j.imported > 0 ? '，共 ' + j.imported + ' 条' : '')) : (getLang()==='en' ? 'Import failed: ' : '导入失败：') + (j.message || ''));
+                if (j.success) search();
+            } catch (e) { alert((getLang()==='en' ? 'Import failed: ' : '导入失败：') + e.message); }
+            csvFileEl.value = '';
+        });
+
+        search();
+
+        // 中英文切换：纯前端翻译，无需联网
+        (function () {
+            const LANG_KEY = 'wds-lang';
+            const ST = { zh: { title: '武当山语言景观知识检索平台', sub: '自然语言 · 智能检索 · 文化传承', placeholder: '输入问题，如：道教文化匾额、书法体繁体字、紫霄殿...', search: '检索', culture: '文化展示', close: '关闭' }, en: { title: 'Wudang Mountain Linguistic Landscape', sub: 'Natural Language · Smart Search · Cultural Heritage', placeholder: 'Search: Taoist plaques, calligraphy, Zixiao Palace...', search: 'Search', culture: 'Culture Gallery', close: 'Close' } };
+
+            document.getElementById('langZh').addEventListener('click', function () { localStorage.setItem(LANG_KEY, 'zh'); location.reload(); });
+            document.getElementById('langEn').addEventListener('click', function () { localStorage.setItem(LANG_KEY, 'en'); location.reload(); });
+
+            var lang = localStorage.getItem(LANG_KEY) || 'zh';
+            document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+
+            if (lang === 'en') {
+                var s = ST.en;
+                document.querySelector('.header h1').textContent = s.title;
+                document.querySelector('.header .sub').textContent = s.sub;
+                questionEl.placeholder = s.placeholder;
+                submitBtn.textContent = s.search;
+                document.querySelector('.culture-btn').textContent = s.culture;
+                detailModalClose.setAttribute('aria-label', s.close);
+                document.title = s.title + ' - Knowledge Search';
+            }
+        })();
+    </script>
+</body>
+</html>
